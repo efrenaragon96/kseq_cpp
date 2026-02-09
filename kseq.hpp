@@ -1,28 +1,3 @@
-/* The MIT License
-
-   Copyright (c) 2008 Genome Research Ltd (GRL).
-
-   Permission is hereby granted, free of charge, to any person obtaining
-   a copy of this software and associated documentation files (the
-   "Software"), to deal in the Software without restriction, including
-   without limitation the rights to use, copy, modify, merge, publish,
-   distribute, sublicense, and/or sell copies of the Software, and to
-   permit persons to whom the Software is furnished to do so, subject to
-   the following conditions:
-
-   The above copyright notice and this permission notice shall be
-   included in all copies or substantial portions of the Software.
-
-   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
-   EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
-   MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
-   NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS
-   BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN
-   ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
-   CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-   SOFTWARE.
-*/
-
 /**
  * @file kseq.hpp
  * @brief Modern C++ implementation of kseq for parsing FASTA/FASTQ files
@@ -102,7 +77,7 @@ constexpr std::size_t DEFAULT_BUFSIZE = 4096;
  * @brief Round up to next power of 2
  * @param x Value to round up (modified in place)
  */
-[[nodiscard]] constexpr std::size_t kroundup32(std::size_t x) noexcept {
+inline constexpr std::size_t kroundup32(std::size_t x) noexcept {
    --x;
    x |= x >> 1;
    x |= x >> 2;
@@ -161,14 +136,14 @@ public:
    /**
     * @brief Get string view of current content
     */
-   [[nodiscard]] std::string_view view() const noexcept {
+   std::string_view view() const noexcept {
       return {s, l};
    }
 
    /**
     * @brief Get std::string copy of current content
     */
-   [[nodiscard]] std::string str() const {
+   std::string str() const {
       return s ? std::string(s, l) : std::string{};
    }
 
@@ -255,7 +230,7 @@ public:
    /**
     * @brief Check if at end of file
     */
-   [[nodiscard]] bool eof() const noexcept {
+   bool eof() const noexcept {
       return is_eof_ && begin_ >= end_;
    }
 
@@ -270,7 +245,7 @@ public:
     * @brief Get a single character from stream
     * @return Character value (0-255) or -1 on EOF
     */
-   [[nodiscard]] int getc() noexcept {
+   int getc() noexcept {
       if (is_eof_ && begin_ >= end_) return -1;
       if (begin_ >= end_) {
          begin_ = 0;
@@ -378,7 +353,7 @@ public:
    /**
     * @brief Get underlying stream
     */
-   [[nodiscard]] stream_type* stream() noexcept { return f_.get(); }
+   stream_type* stream() noexcept { return f_.get(); }
 
    /**
     * @brief Read next sequence record
@@ -474,7 +449,7 @@ public:
    /**
     * @brief Check if stream has reached end of file
     */
-   [[nodiscard]] bool eof() const noexcept {
+   bool eof() const noexcept {
       return f_ && f_->eof();
    }
 
@@ -512,22 +487,22 @@ public:
          return tmp;
       }
 
-      [[nodiscard]] bool operator==(const iterator& other) const noexcept {
+      bool operator==(const iterator& other) const noexcept {
          // End iterator: seq_ is null or status_ < 0
          const bool this_end = !seq_ || status_ < 0;
          const bool other_end = !other.seq_ || other.status_ < 0;
          return this_end == other_end;
       }
 
-      [[nodiscard]] bool operator!=(const iterator& other) const noexcept {
+      bool operator!=(const iterator& other) const noexcept {
          return !(*this == other);
       }
 
-      [[nodiscard]] int status() const noexcept { return status_; }
+      int status() const noexcept { return status_; }
    };
 
-   [[nodiscard]] iterator begin() noexcept { return iterator(this); }
-   [[nodiscard]] iterator end() noexcept { return iterator(); }
+   iterator begin() noexcept { return iterator(this); }
+   iterator end() noexcept { return iterator(); }
 };
 
 /**
@@ -543,7 +518,7 @@ public:
  * @return Unique pointer to kseq_t
  */
 template<typename FileType, typename ReadFunc, std::size_t BufSize = DEFAULT_BUFSIZE>
-[[nodiscard]] auto make_kseq(FileType fd, ReadFunc read_func) {
+auto make_kseq(FileType fd, ReadFunc read_func) {
    return std::make_unique<kseq_t<FileType, ReadFunc, BufSize>>(fd, read_func);
 }
 
@@ -555,7 +530,7 @@ template<typename FileType, typename ReadFunc, std::size_t BufSize = DEFAULT_BUF
  * @brief POSIX file descriptor reader
  */
 struct PosixReader {
-   [[nodiscard]] auto operator()(int fd, char* buf, std::size_t len) const noexcept {
+   auto operator()(int fd, char* buf, std::size_t len) const noexcept {
       return posix_read(fd, buf, len);
    }
 };
@@ -564,7 +539,7 @@ struct PosixReader {
  * @brief FILE* stream reader
  */
 struct FileReader {
-   [[nodiscard]] auto operator()(std::FILE* fp, char* buf, std::size_t len) const noexcept {
+   auto operator()(std::FILE* fp, char* buf, std::size_t len) const noexcept {
       return std::fread(buf, 1, len, fp);
    }
 };
@@ -580,7 +555,7 @@ struct FuncReader {
    explicit FuncReader(Func f) : func(std::move(f)) {}
    
    template<typename FileType>
-   [[nodiscard]] auto operator()(FileType fd, char* buf, std::size_t len) const noexcept {
+   auto operator()(FileType fd, char* buf, std::size_t len) const noexcept {
       return func(fd, buf, len);
    }
 };
@@ -604,7 +579,7 @@ using kseq_file = kseq_t<std::FILE*, FileReader>;
  * @param fd File descriptor
  * @return Unique pointer to kseq reader
  */
-[[nodiscard]] inline auto kseq_open(int fd) {
+inline auto kseq_open(int fd) {
    return std::make_unique<kseq_fd>(fd, PosixReader{});
 }
 
@@ -613,7 +588,7 @@ using kseq_file = kseq_t<std::FILE*, FileReader>;
  * @param fp File pointer
  * @return Unique pointer to kseq reader
  */
-[[nodiscard]] inline auto kseq_open(std::FILE* fp) {
+inline auto kseq_open(std::FILE* fp) {
    return std::make_unique<kseq_file>(fp, FileReader{});
 }
 
@@ -629,7 +604,7 @@ using kseq_file = kseq_t<std::FILE*, FileReader>;
  * @return Unique pointer to kseq reader
  */
 template<typename FileType, typename ReadFunc>
-[[nodiscard]] auto kseq_open(FileType fd, ReadFunc read_func) {
+auto kseq_open(FileType fd, ReadFunc read_func) {
    return std::make_unique<kseq_t<FileType, ReadFunc>>(fd, std::move(read_func));
 }
 
@@ -641,7 +616,7 @@ template<typename FileType, typename ReadFunc>
  *
  * @return Unique pointer to kseq reader, nullptr on failure
  */
-[[nodiscard]] inline auto kseq_open(const char* path, const char* mode = "r") {
+inline auto kseq_open(const char* path, const char* mode = "r") {
    std::FILE* fp = std::fopen(path, mode);
    if (!fp) return std::unique_ptr<kseq_file>(nullptr);
    return std::make_unique<kseq_file>(fp, FileReader{});
