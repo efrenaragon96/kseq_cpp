@@ -42,8 +42,7 @@
  * @endcode
  */
 
-#ifndef AC_KSEQ_HPP
-#define AC_KSEQ_HPP
+#pragma once
 
 #include <cctype>
 #include <cstddef>
@@ -66,9 +65,9 @@
 namespace kseq {
 
 // Separator constants
-constexpr int KS_SEP_SPACE = 0;  // isspace(): \t, \n, \v, \f, \r
-constexpr int KS_SEP_TAB   = 1;  // isspace() && !' '
-constexpr int KS_SEP_MAX   = 1;
+constexpr char KS_SEP_SPACE = 0;  // isspace(): \t, \n, \v, \f, \r
+constexpr char KS_SEP_TAB   = 1;  // isspace() && !' '
+constexpr char KS_SEP_MAX   = 1;
 
 // Default buffer size (4KB - optimal for most I/O operations)
 constexpr std::size_t DEFAULT_BUFSIZE = 4096;
@@ -518,7 +517,7 @@ public:
  * @return Unique pointer to kseq_t
  */
 template<typename FileType, typename ReadFunc, std::size_t BufSize = DEFAULT_BUFSIZE>
-auto make_kseq(FileType fd, ReadFunc read_func) {
+inline auto make_kseq(FileType fd, ReadFunc read_func) {
    return std::make_unique<kseq_t<FileType, ReadFunc, BufSize>>(fd, read_func);
 }
 
@@ -604,7 +603,7 @@ inline auto kseq_open(std::FILE* fp) {
  * @return Unique pointer to kseq reader
  */
 template<typename FileType, typename ReadFunc>
-auto kseq_open(FileType fd, ReadFunc read_func) {
+inline auto kseq_open(FileType fd, ReadFunc read_func) {
    return std::make_unique<kseq_t<FileType, ReadFunc>>(fd, std::move(read_func));
 }
 
@@ -623,5 +622,3 @@ inline auto kseq_open(const char* path, const char* mode = "r") {
 }
 
 }  // namespace kseq
-
-#endif  // AC_KSEQ_HPP
