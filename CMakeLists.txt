@@ -1,55 +1,58 @@
 cmake_minimum_required(VERSION 3.14)
-project(kseq_cpp
+
+set(PROJECT_NAME kseq++)
+
+project(${PROJECT_NAME}
     VERSION 1.0.0
     DESCRIPTION "Modern C++ header-only library for parsing FASTA/FASTQ files"
     LANGUAGES CXX
 )
 
 # Header-only interface library
-add_library(kseq_cpp INTERFACE)
-add_library(kseq_cpp::kseq_cpp ALIAS kseq_cpp)
+add_library(${PROJECT_NAME} INTERFACE)
+add_library(kseq::kseq++ ALIAS ${PROJECT_NAME})
 
-target_include_directories(kseq_cpp INTERFACE
+target_include_directories(${PROJECT_NAME} INTERFACE
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
     $<INSTALL_INTERFACE:include>
 )
 
-target_compile_features(kseq_cpp INTERFACE cxx_std_17)
+target_compile_features(${PROJECT_NAME} INTERFACE cxx_std_17)
 
 # Install
 include(GNUInstallDirs)
 
-install(TARGETS kseq_cpp
-    EXPORT kseq_cppTargets
+install(TARGETS ${PROJECT_NAME}
+    EXPORT kseq++Targets
 )
 
 install(FILES kseq.hpp
     DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
 )
 
-install(EXPORT kseq_cppTargets
-    FILE kseq_cppTargets.cmake
-    NAMESPACE kseq_cpp::
-    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/kseq_cpp
+install(EXPORT kseq++Targets
+    FILE kseq++Targets.cmake
+    NAMESPACE kseq++::
+    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/kseq++
 )
 
 # Package config
 include(CMakePackageConfigHelpers)
 
 configure_package_config_file(
-    ${CMAKE_CURRENT_SOURCE_DIR}/cmake/kseq_cppConfig.cmake.in
-    ${CMAKE_CURRENT_BINARY_DIR}/kseq_cppConfig.cmake
-    INSTALL_DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/kseq_cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/cmake/kseq++Config.cmake.in
+    ${CMAKE_CURRENT_BINARY_DIR}/kseq++Config.cmake
+    INSTALL_DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/kseq++
 )
 
 write_basic_package_version_file(
-    ${CMAKE_CURRENT_BINARY_DIR}/kseq_cppConfigVersion.cmake
+    ${CMAKE_CURRENT_BINARY_DIR}/kseq++ConfigVersion.cmake
     VERSION ${PROJECT_VERSION}
     COMPATIBILITY SameMajorVersion
 )
 
 install(FILES
-    ${CMAKE_CURRENT_BINARY_DIR}/kseq_cppConfig.cmake
-    ${CMAKE_CURRENT_BINARY_DIR}/kseq_cppConfigVersion.cmake
-    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/kseq_cpp
+    ${CMAKE_CURRENT_BINARY_DIR}/kseq++Config.cmake
+    ${CMAKE_CURRENT_BINARY_DIR}/kseq++ConfigVersion.cmake
+    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/kseq++
 )

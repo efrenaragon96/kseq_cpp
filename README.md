@@ -1,4 +1,4 @@
-# kseq_cpp
+# kseq++
 
 A modern C++17 header-only library for parsing FASTA/FASTQ files. Based on the original [kseq.h](https://github.com/attractivechaos/klib) by Heng Li.
 
@@ -22,20 +22,20 @@ cp kseq.hpp /your/project/include/
 
 ```cmake
 include(FetchContent)
-FetchContent_Declare(kseq_cpp
-    GIT_REPOSITORY https://github.com/YOUR_USERNAME/kseq_cpp.git
+FetchContent_Declare(kseq++
+    GIT_REPOSITORY https://github.com/YOUR_USERNAME/kseq++.git
     GIT_TAG main
 )
-FetchContent_MakeAvailable(kseq_cpp)
+FetchContent_MakeAvailable(kseq++)
 
-target_link_libraries(your_target PRIVATE kseq_cpp::kseq_cpp)
+target_link_libraries(your_target PRIVATE kseq::kseq++)
 ```
 
 ### CMake subdirectory
 
 ```cmake
-add_subdirectory(kseq_cpp)
-target_link_libraries(your_target PRIVATE kseq_cpp::kseq_cpp)
+add_subdirectory(kseq++)
+target_link_libraries(your_target PRIVATE kseq::kseq++)
 ```
 
 ## Usage
